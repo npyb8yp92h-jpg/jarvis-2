@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050b18">
+<title>JARVIS 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050b18;color:#d9f5ff;font-family:-apple-system,sans-serif;min-height:100vh}
+header{text-align:center;padding:35px 15px}
+h1{letter-spacing:7px;color:#35caff;font-size:30px}
+.sub{color:#7195ad;font-size:12px;letter-spacing:3px}
+.arc{width:190px;height:190px;border:3px solid #24baff;border-radius:50%;margin:30px auto;display:grid;place-items:center;box-shadow:0 0 25px #087cb9,inset 0 0 25px #087cb9}
+.core{width:110px;height:110px;border:2px solid #8ceaff;border-radius:50%;box-shadow:0 0 25px #24baff}
+main{max-width:520px;margin:auto;padding:15px}
+.status{text-align:center;color:#39d4ff;margin:20px}
+.chat{height:250px;overflow:auto;background:#0b1728;border:1px solid #174b6a;border-radius:15px;padding:15px}
+.msg{padding:10px;margin:8px 0;border-radius:10px;background:#102c42}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{flex:1;min-width:0;background:#101e31;color:white;border:1px solid #276080;border-radius:10px;padding:13px}
+button{background:#087eb5;color:white;border:0;border-radius:10px;padding:12px;font-weight:bold}
+.stop{background:#a32b39}
+footer{text-align:center;color:#56788e;font-size:11px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>J.A.R.V.I.S.</h1>
+<div class="sub">PERSONAL AI SYSTEM · 2.0</div>
+<div class="arc"><div class="core"></div></div>
+<div class="status" id="status">● SYSTÈME EN ATTENTE</div>
+</header>
+<main>
+<div class="chat" id="chat">
+<div class="msg">Jarvis : Bonjour. Je suis prêt à vous écouter.</div>
+</div>
+<div class="controls">
+<input id="question" placeholder="Parlez à Jarvis...">
+<button onclick="send()">ENVOYER</button>
+</div>
+<div class="controls">
+<button onclick="listen()">🎙️ PARLER</button>
+<button class="stop" onclick="stopVoice()">STOP</button>
+</div>
+</main>
+<footer>JARVIS 2.0 · INITIALISATION</footer>
+<script>
+const chat=document.getElementById('chat');
+function add(who,msg){
+let d=document.createElement('div');
+d.className='msg';d.textContent=who+' : '+msg;
+chat.appendChild(d);chat.scrollTop=chat.scrollHeight;
+}
+function reply(q){
+let a="Je vous écoute. Mon intelligence artificielle sera connectée dans la prochaine étape.";
+add("Jarvis",a);
+speak(a);
+}
+function send(){
+let i=document.getElementById('question');
+let q=i.value.trim();if(!q)return;
+add("Vous",q);i.value="";reply(q);
+}
+function speak(t){
+if(!('speechSynthesis' in window))return;
+speechSynthesis.cancel();
+let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';
+speechSynthesis.speak(u);
+}
+function stopVoice(){speechSynthesis.cancel();}
+function listen(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){add("Jarvis","La reconnaissance vocale nécessite un navigateur compatible.");return;}
+let r=new R();r.lang='fr-FR';
+r.onresult=e=>{
+document.getElementById('question').value=e.results[0][0].transcript;
+send();
+};
+r.onerror=()=>add("Jarvis","Je n'ai pas réussi à vous entendre.");
+r.start();
+}
+</script>
+</body>
+</html>
